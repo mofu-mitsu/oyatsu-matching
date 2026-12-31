@@ -773,9 +773,15 @@ export const ResultView: React.FC<ResultViewProps> = ({ answers, onReset }) => {
               <h2 className="text-lg font-extrabold text-stone-900">
                 {answers.mode === 'gift' ? 'あの人にぴったりのおやつを召喚しました！' : 'あなたにぴったりのおやつを召喚しました！'}
               </h2>
+              <span className="text-[10px] font-extrabold text-white bg-rose-500 px-2 py-0.5 rounded-full flex-shrink-0">
+                PR
+              </span>
             </div>
             <p className="text-xs text-stone-500">
               楽天市場から条件に合ったおすすめおやつを検索中 (キーワード: 「{keywordUsed}」)
+            </p>
+            <p className="text-[11px] text-stone-500">
+              ※商品リンクは楽天市場のアフィリエイト広告です
             </p>
           </div>
 
