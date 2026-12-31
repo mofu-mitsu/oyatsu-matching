@@ -104,8 +104,13 @@ async function rakutenGet(path: string, params: Record<string, string>) {
   };
   if (RAKUTEN_ACCESS_KEY) headers['accessKey'] = RAKUTEN_ACCESS_KEY;
   const res = await fetch(url, { headers });
-  if (!res.ok) throw new Error(`Rakuten Recipe API ${res.status}`);
-  return res.json();
+  const data = await res.json().catch(() => null);
+  if (!res.ok || data?.error) {
+    const code = data?.error?.errorCode || data?.error || '';
+    const desc = data?.error?.errorMessage || data?.error_description || '';
+    throw new Error(`Rakuten Recipe API ${res.status} ${code} ${desc}`.trim());
+  }
+  return data;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -156,6 +161,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } catch (e) {
     console.error('楽天レシピAPIエラー', e);
     // フロント側は空配列なら手作りレシピにフォールバックする
-    return res.status(200).json({ recipes: [], error: 'rakuten fetch failed' });
+    return res.status(200).json({ recipes: [], error: 'rakuten fetch failed', detail: e instanceof Error ? e.message : String(e) });
   }
 }
