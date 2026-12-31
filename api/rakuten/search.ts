@@ -21,7 +21,31 @@ function formatRakutenItem(item: any) {
   };
 }
 
+// MBTIプレゼント診断(GitHub Pages)からもこの検索窓口を使えるようにする。
+// 許可するのは自サイトと診断サイトのOriginだけ。同一オリジン利用は従来どおり。
+const CORS_ALLOWED_ORIGINS = new Set([
+  'https://oyatsu-matching.vercel.app',
+  'https://mofu-mitsu.github.io',
+]);
+
+function applyCors(req: VercelRequest, res: VercelResponse): boolean {
+  const origin = req.headers.origin;
+  if (origin && CORS_ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Max-Age', '86400');
+    res.setHeader('Vary', 'Origin');
+  }
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return true;
+  }
+  return false;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (applyCors(req, res)) return;
   try {
     const keyword = (req.query.keyword as string) || 'スイーツ ギフト';
     const minPrice = req.query.minPrice ? Number(req.query.minPrice) : undefined;
