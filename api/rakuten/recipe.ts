@@ -93,6 +93,7 @@ export function scoreRecipes(recipes: any[], ingredients: string[], strict: bool
 async function rakutenGet(path: string, params: Record<string, string>) {
   const url = `https://openapi.rakuten.co.jp/recipems/api/Recipe/${path}/20170426?${new URLSearchParams({
     applicationId: RAKUTEN_APP_ID,
+    accessKey: RAKUTEN_ACCESS_KEY,
     format: 'json',
     ...params,
   })}`;
